@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear Porra · Mundial 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08080f;
+      --bg2: #0f0f1a;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --border-focus: rgba(245,158,11,0.5);
+      --gold: #f59e0b;
+      --gold2: #fbbf24;
+      --gold-glow: rgba(245,158,11,0.2);
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(245,158,11,0.07) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Back link */
+    .back {
+      position: fixed; top: 1.5rem; left: 1.5rem;
+      display: flex; align-items: center; gap: 0.4rem;
+      color: var(--muted); font-size: 0.85rem; font-weight: 500;
+      text-decoration: none; transition: color 0.2s;
+      z-index: 10;
+    }
+    .back:hover { color: var(--text); }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 460px;
+      backdrop-filter: blur(16px);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card-header { margin-bottom: 2rem; }
+    .card-header h1 {
+      font-size: 1.8rem; font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .card-header h1 span {
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .card-header p {
+      margin-top: 0.5rem; font-size: 0.875rem;
+      color: var(--muted); line-height: 1.5;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 1.25rem; }
+    label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--muted2); letter-spacing: 0.04em;
+      text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; padding: 0.875rem 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+    input::placeholder { color: var(--muted); }
+
+    /* Pot selector */
+    .pot-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .pot-option { display: none; }
+    .pot-label {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.75rem 0.5rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--muted2); transition: all 0.15s;
+      text-align: center;
+    }
+    .pot-option:checked + .pot-label {
+      background: rgba(245,158,11,0.12);
+      border-color: var(--gold);
+      color: var(--gold2);
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+    .pot-label:hover { border-color: rgba(245,158,11,0.3); color: var(--text); }
+
+    /* Custom amount (hidden by default) */
+    #custom-wrap {
+      margin-top: 0.75rem;
+      overflow: hidden; max-height: 0;
+      transition: max-height 0.25s ease, opacity 0.25s;
+      opacity: 0;
+    }
+    #custom-wrap.visible { max-height: 80px; opacity: 1; }
+
+    /* Admin note */
+    .admin-note {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      background: rgba(245,158,11,0.07);
+      border: 1px solid rgba(245,158,11,0.15);
+      border-radius: 12px; padding: 1rem;
+      margin-bottom: 1.75rem; font-size: 0.82rem;
+      color: var(--muted2); line-height: 1.5;
+    }
+    .admin-note-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+    .admin-note strong { color: var(--gold2); }
+
+    /* Submit button */
+    .btn-primary {
+      width: 100%; padding: 1rem;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #000; font-family: 'Inter', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      border: none; border-radius: 14px; cursor: pointer;
+      box-shadow: 0 0 32px var(--gold-glow), 0 6px 20px rgba(0,0,0,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 48px rgba(245,158,11,0.35), 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 400px) {
+      .card { padding: 2rem 1.25rem; }
+      .pot-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Volver
+  </a>
+
+  <div class="page">
+    <div class="card">
+      <div class="card-header">
+        <h1>Crea tu <span>porra</span> 🏆</h1>
+        <p>Pon nombre al grupo y elige el bote. En segundos tienes el link para compartir.</p>
+      </div>
+
+      <form id="form-crear" onsubmit="crearSala(event)">
+        <div class="form-group">
+          <label for="nombre-grupo">Nombre del grupo</label>
+          <input type="text" id="nombre-grupo" placeholder="Ej: Los del curro, Familia García…" required maxlength="40" />
+        </div>
+
+        <div class="form-group">
+          <label for="tu-nombre">Tu nombre</label>
+          <input type="text" id="tu-nombre" placeholder="¿Cómo te llamas?" required maxlength="30" />
+        </div>
+
+        <div class="form-group">
+          <label>Bote por persona</label>
+          <div class="pot-grid">
+            <input type="radio" name="bote" id="b0" value="0" class="pot-option" checked />
+            <label for="b0" class="pot-label">Gratis</label>
+
+            <input type="radio" name="bote" id="b25" value="25" class="pot-option" />
+            <label for="b25" class="pot-label">25 €</label>
+
+            <input type="radio" name="bote" id="b50" value="50" class="pot-option" />
+            <label for="b50" class="pot-label">50 €</label>
+
+            <input type="radio" name="bote" id="b100" value="100" class="pot-option" />
+            <label for="b100" class="pot-label">100 €</label>
+
+            <input type="radio" name="bote" id="botro" value="otro" class="pot-option" />
+            <label for="botro" class="pot-label">Otro</label>
+          </div>
+          <div id="custom-wrap">
+            <input type="number" id="bote-custom" placeholder="Importe en €" min="1" max="9999" style="margin-top:0" />
+          </div>
+        </div>
+
+        <div class="admin-note">
+          <span class="admin-note-icon">🛡️</span>
+          <span>Serás el <strong>admin</strong>: tú apruebas quién entra y llevas las cuentas del bote.</span>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          Crear sala y compartir con amigos
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Show/hide custom amount
+    document.querySelectorAll('input[name="bote"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const wrap = document.getElementById('custom-wrap');
+        const custom = document.getElementById('bote-custom');
+        if (r.value === 'otro' && r.checked) {
+          wrap.classList.add('visible');
+          custom.required = true;
+        } else {
+          wrap.classList.remove('visible');
+          custom.required = false;
+        }
+      });
+    });
+
+    function generarId() {
+      return Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+
+    function crearSala(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre-grupo').value.trim();
+      const admin = document.getElementById('tu-nombre').value.trim();
+      const boteRaw = document.querySelector('input[name="bote"]:checked').value;
+      let bote = boteRaw === 'otro'
+        ? parseInt(document.getElementById('bote-custom').value) || 0
+        : parseInt(boteRaw) || 0;
+
+      const id = generarId();
+      const sala = {
+        id, nombre, admin, bote,
+        creadaEn: Date.now(),
+        participantes: [{ nombre: admin, esAdmin: true, aprobado: true }],
+        quinielas: {}
+      };
+
+      // Guardar en localStorage
+      const salas = JSON.parse(localStorage.getItem('porras') || '{}');
+      salas[id] = sala;
+      localStorage.setItem('porras', JSON.stringify(salas));
+      localStorage.setItem('miNombre_' + id, admin);
+
+      window.location.href = `sala.html?id=${id}`;
+    }
+  </script>
+</body>
+</html>

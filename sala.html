@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sala · La PorraVKC Mundial 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #08080f;
+      --bg2: #0f0f1a;
+      --card: rgba(255,255,255,0.04);
+      --card2: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.08);
+      --border-focus: rgba(245,158,11,0.5);
+      --gold: #f59e0b;
+      --gold2: #fbbf24;
+      --gold-glow: rgba(245,158,11,0.2);
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* HEADER */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,8,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+    }
+    .header-inner {
+      max-width: 800px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .header-left { display: flex; align-items: center; gap: 0.75rem; }
+    .back-btn {
+      display: flex; align-items: center; gap: 0.35rem;
+      color: var(--muted); font-size: 0.82rem; font-weight: 500;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--text); }
+    .header-title {
+      font-size: 1rem; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 200px;
+    }
+    .header-badge {
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      color: var(--gold2); font-size: 0.7rem; font-weight: 700;
+      padding: 0.2rem 0.6rem; border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* SHARE BUTTON */
+    .btn-share {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 0.45rem 0.9rem; border-radius: 10px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-share:hover { border-color: var(--gold); color: var(--gold2); }
+
+    /* MAIN */
+    .main {
+      position: relative; z-index: 1;
+      max-width: 800px; margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex; gap: 0.25rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 0.3rem;
+      margin-bottom: 1.75rem;
+    }
+    .tab-btn {
+      flex: 1; padding: 0.6rem 1rem;
+      background: transparent; border: none;
+      color: var(--muted); font-family: 'Inter', sans-serif;
+      font-size: 0.875rem; font-weight: 600;
+      border-radius: 10px; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: rgba(245,158,11,0.12);
+      color: var(--gold2);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* PANELS */
+    .panel { display: none; animation: fadeIn 0.3s ease both; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-size: 0.75rem; font-weight: 700;
+      color: var(--muted); letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 0.9rem;
+    }
+
+    /* MY PREDICTION CARD */
+    .prediction-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .prediction-card h2 {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem;
+    }
+    .prediction-card p {
+      font-size: 0.85rem; color: var(--muted); margin-bottom: 1.25rem;
+    }
+
+    /* Prediction fields */
+    .pred-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.85rem; margin-bottom: 1.25rem;
+    }
+    .pred-field label {
+      display: block; font-size: 0.72rem; font-weight: 700;
+      color: var(--muted2); letter-spacing: 0.05em;
+      text-transform: uppercase; margin-bottom: 0.4rem;
+    }
+    .pred-field select, .pred-field input {
+      width: 100%; padding: 0.7rem 0.85rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 0.875rem;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .pred-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2.5rem; }
+    .pred-field select option { background: #1a1a2e; }
+    .pred-field select:focus, .pred-field input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+    .pred-field input::placeholder { color: var(--muted); }
+
+    .btn-save {
+      width: 100%; padding: 0.85rem;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #000; font-family: 'Inter', sans-serif;
+      font-size: 0.95rem; font-weight: 700;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 24px var(--gold-glow);
+    }
+    .btn-save:hover { transform: translateY(-1px); box-shadow: 0 0 36px rgba(245,158,11,0.3); }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .saved-badge {
+      display: none; align-items: center; justify-content: center;
+      gap: 0.4rem; width: 100%; padding: 0.85rem;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 12px; color: var(--green);
+      font-size: 0.9rem; font-weight: 600;
+    }
+
+    /* RANKING */
+    .ranking-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .ranking-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1rem 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .ranking-item.me { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.05); }
+    .rank-pos {
+      font-size: 1.1rem; font-weight: 900;
+      min-width: 28px; text-align: center;
+    }
+    .rank-pos.gold { color: var(--gold2); }
+    .rank-pos.silver { color: #94a3b8; }
+    .rank-pos.bronze { color: #cd7f32; }
+    .rank-info { flex: 1; }
+    .rank-name { font-weight: 700; font-size: 0.95rem; }
+    .rank-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+    .rank-pts {
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--gold2);
+    }
+    .rank-pts span { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+
+    /* PARTICIPANTS */
+    .participants-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .participant-item {
+      display: flex; align-items: center; gap: 0.85rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.85rem 1rem;
+    }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; color: #000;
+      flex-shrink: 0;
+    }
+    .avatar.pending { background: rgba(255,255,255,0.08); color: var(--muted); }
+    .part-info { flex: 1; }
+    .part-name { font-weight: 600; font-size: 0.9rem; }
+    .part-role { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+    }
+    .status-dot.pending { background: var(--gold); }
+
+    /* Pending approvals (admin only) */
+    .pending-section {
+      background: rgba(245,158,11,0.05);
+      border: 1px solid rgba(245,158,11,0.15);
+      border-radius: 16px; padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .pending-section h3 {
+      font-size: 0.85rem; font-weight: 700; color: var(--gold2);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .pending-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .pending-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .pending-name { flex: 1; font-size: 0.9rem; font-weight: 600; }
+    .btn-aprobar {
+      padding: 0.35rem 0.85rem;
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+      color: var(--green); font-family: 'Inter', sans-serif;
+      font-size: 0.78rem; font-weight: 700; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-aprobar:hover { background: rgba(16,185,129,0.25); }
+    .btn-rechazar {
+      padding: 0.35rem 0.85rem;
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25);
+      color: var(--red); font-family: 'Inter', sans-serif;
+      font-size: 0.78rem; font-weight: 700; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-rechazar:hover { background: rgba(239,68,68,0.2); }
+
+    /* JOIN FORM (for guests) */
+    .join-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      text-align: center;
+    }
+    .join-card h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .join-card p { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+    .join-card input {
+      width: 100%; padding: 0.875rem 1rem; margin-bottom: 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 12px;
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.95rem; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .join-card input:focus {
+      border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+    .join-card input::placeholder { color: var(--muted); }
+
+    /* Bote chip */
+    .bote-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2);
+      color: var(--gold2); font-size: 0.78rem; font-weight: 700;
+      padding: 0.3rem 0.75rem; border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(30,30,50,0.95);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      color: var(--text); font-size: 0.875rem; font-weight: 500;
+      padding: 0.75rem 1.5rem; border-radius: 12px;
+      transition: transform 0.3s ease; z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Empty state */
+    .empty {
+      text-align: center; padding: 3rem 1rem;
+      color: var(--muted); font-size: 0.875rem;
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+    @media (max-width: 480px) {
+      .pred-grid { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; }
+      .tab-btn { font-size: 0.8rem; padding: 0.55rem 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="index.html" class="back-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="header-title" id="h-title">La PorraVKC</span>
+      <span class="header-badge" id="h-bote" style="display:none"></span>
+    </div>
+    <button class="btn-share" onclick="compartir()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+      Compartir
+    </button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- JOIN SCREEN (shown to guests who haven't entered their name) -->
+  <div id="join-screen" style="display:none">
+    <div class="join-card">
+      <div style="font-size:2.5rem;margin-bottom:1rem">🏆</div>
+      <h2 id="join-title">Te han invitado a La PorraVKC</h2>
+      <p id="join-desc">Elige tu nombre para entrar a la sala. El admin tendrá que aprobarte antes de que puedas rellenar tu quiniela.</p>
+      <div id="join-bote-wrap" style="margin-bottom:1.25rem;display:none">
+        <span class="bote-chip" id="join-bote-chip">💰 Bote: 50 €</span>
+      </div>
+      <input type="text" id="join-nombre" placeholder="Tu nombre" maxlength="30" />
+      <button class="btn-save" onclick="unirse()">Entrar a la sala</button>
+    </div>
+  </div>
+
+  <!-- WAITING APPROVAL SCREEN -->
+  <div id="waiting-screen" style="display:none">
+    <div class="join-card">
+      <div style="font-size:2.5rem;margin-bottom:1rem">⏳</div>
+      <h2>Esperando aprobación</h2>
+      <p>El admin tiene que aprobarte antes de que puedas rellenar tu quiniela. Vuelve a entrar en un momento.</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" style="display:none">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('quiniela', this)">🎯 Mi quiniela</button>
+      <button class="tab-btn" onclick="switchTab('ranking', this)">🏆 Clasificación</button>
+      <button class="tab-btn" onclick="switchTab('sala', this)">👥 Sala</button>
+    </div>
+
+    <!-- QUINIELA TAB -->
+    <div id="tab-quiniela" class="panel active">
+      <div class="prediction-card">
+        <h2>Tu quiniela</h2>
+        <p>Rellena tus predicciones para el Mundial 2026. Puedes editarlas hasta que empiece el torneo.</p>
+
+        <div class="pred-grid">
+          <div class="pred-field">
+            <label>🥇 Campeón</label>
+            <select id="pred-campeon"></select>
+          </div>
+          <div class="pred-field">
+            <label>🥈 Subcampeón</label>
+            <select id="pred-subcampeon"></select>
+          </div>
+          <div class="pred-field">
+            <label>🥉 3er puesto</label>
+            <select id="pred-tercero"></select>
+          </div>
+          <div class="pred-field">
+            <label>⚽ Máximo goleador</label>
+            <input type="text" id="pred-goleador" placeholder="Nombre del jugador" maxlength="40" />
+          </div>
+          <div class="pred-field" style="grid-column: 1/-1">
+            <label>🎖️ Sorpresa del torneo (país que llega lejos)</label>
+            <select id="pred-sorpresa"></select>
+          </div>
+        </div>
+
+        <button class="btn-save" id="btn-guardar" onclick="guardarQuiniela()">Guardar quiniela</button>
+        <div class="saved-badge" id="saved-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Quiniela guardada
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING TAB -->
+    <div id="tab-ranking" class="panel">
+      <p class="section-title">Clasificación · <span id="ranking-count">0</span> participantes</p>
+      <div class="ranking-list" id="ranking-list">
+        <div class="empty">
+          <div class="empty-icon">📊</div>
+          Los puntos se actualizarán cuando empiece el Mundial
+        </div>
+      </div>
+    </div>
+
+    <!-- SALA TAB -->
+    <div id="tab-sala" class="panel">
+      <!-- Admin: pending approvals -->
+      <div id="pending-section" class="pending-section" style="display:none">
+        <h3>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Solicitudes pendientes
+        </h3>
+        <div id="pending-list"></div>
+      </div>
+
+      <p class="section-title">Participantes</p>
+      <div class="participants-list" id="participants-list"></div>
+
+      <div style="margin-top:1rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:14px">
+        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">Link de invitación</p>
+        <div style="display:flex;gap:0.5rem;align-items:center">
+          <code style="flex:1;font-size:0.75rem;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="link-display"></code>
+          <button class="btn-share" onclick="compartir()" style="flex-shrink:0">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EQUIPOS = [
+  '-- Elige --','Argentina','Brasil','Francia','Inglaterra','España','Alemania',
+  'Portugal','Holanda','Italia','Bélgica','Uruguay','Colombia','México','EEUU',
+  'Canadá','Marruecos','Senegal','Nigeria','Japón','Australia','Corea del Sur',
+  'Arabia Saudí','Irán','Qatar','Croacia','Serbia','Polonia','Suecia','Dinamarca',
+  'Suiza','Austria','Turquía','Ucrania','Ecuador','Chile','Perú','Venezuela',
+  'Costa Rica','Honduras','Jamaica','Camerún','Ghana','Costa de Marfil','Argelia',
+  'Egipto','Túnez','Nueva Zelanda','Bolivia','Paraguay'
+];
+
+let sala = null;
+let salaId = null;
+let miNombre = null;
+let esAdmin = false;
+
+function getParams() {
+  return new URLSearchParams(window.location.search);
+}
+
+function getSalas() {
+  return JSON.parse(localStorage.getItem('porras') || '{}');
+}
+
+function saveSalas(salas) {
+  localStorage.setItem('porras', JSON.stringify(salas));
+}
+
+function init() {
+  salaId = getParams().get('id');
+  if (!salaId) { window.location.href = 'index.html'; return; }
+
+  const salas = getSalas();
+  sala = salas[salaId];
+
+  if (!sala) {
+    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:1rem;color:#64748b"><div style="font-size:3rem">🔍</div><p>Sala no encontrada</p><a href="index.html" style="color:#f59e0b;text-decoration:none">Volver al inicio</a></div>';
+    return;
+  }
+
+  // Header
+  document.getElementById('h-title').textContent = sala.nombre;
+  document.title = sala.nombre + ' · La PorraVKC';
+  if (sala.bote > 0) {
+    const badge = document.getElementById('h-bote');
+    badge.textContent = sala.bote + ' €/persona';
+    badge.style.display = '';
+  }
+  document.getElementById('link-display').textContent = window.location.href;
+
+  // Populate selects
+  ['pred-campeon','pred-subcampeon','pred-tercero','pred-sorpresa'].forEach(id => {
+    const sel = document.getElementById(id);
+    EQUIPOS.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e; opt.textContent = e;
+      sel.appendChild(opt);
+    });
+  });
+
+  miNombre = localStorage.getItem('miNombre_' + salaId);
+
+  // Determine screen
+  if (!miNombre) {
+    showJoin();
+  } else {
+    const part = sala.participantes.find(p => p.nombre === miNombre);
+    if (!part) {
+      showJoin(); // their entry was rejected or cleaned
+    } else if (!part.aprobado) {
+      document.getElementById('waiting-screen').style.display = '';
+    } else {
+      esAdmin = part.esAdmin || false;
+      showApp();
+    }
+  }
+}
+
+function showJoin() {
+  document.getElementById('join-screen').style.display = '';
+  document.getElementById('join-title').textContent = '¡Únete a ' + sala.nombre + '!';
+  if (sala.bote > 0) {
+    document.getElementById('join-bote-wrap').style.display = '';
+    document.getElementById('join-bote-chip').textContent = '💰 Bote: ' + sala.bote + ' €';
+  }
+}
+
+function unirse() {
+  const nombre = document.getElementById('join-nombre').value.trim();
+  if (!nombre) return;
+
+  const salas = getSalas();
+  sala = salas[salaId];
+
+  const existe = sala.participantes.find(p => p.nombre === nombre);
+  if (existe) {
+    localStorage.setItem('miNombre_' + salaId, nombre);
+    if (existe.aprobado) { miNombre = nombre; esAdmin = existe.esAdmin || false; showApp(); }
+    else { document.getElementById('join-screen').style.display = 'none'; document.getElementById('waiting-screen').style.display = ''; }
+    return;
+  }
+
+  const esCreador = sala.participantes.length === 0;
+  sala.participantes.push({ nombre, esAdmin: esCreador, aprobado: esCreador });
+  salas[salaId] = sala;
+  saveSalas(salas);
+  localStorage.setItem('miNombre_' + salaId, nombre);
+  miNombre = nombre;
+
+  if (esCreador) { esAdmin = true; showApp(); }
+  else { document.getElementById('join-screen').style.display = 'none'; document.getElementById('waiting-screen').style.display = ''; }
+}
+
+function showApp() {
+  document.getElementById('join-screen').style.display = 'none';
+  document.getElementById('waiting-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = '';
+
+  renderRanking();
+  renderParticipants();
+  loadMyQuiniela();
+
+  if (esAdmin) renderPending();
+}
+
+function loadMyQuiniela() {
+  const salas = getSalas();
+  sala = salas[salaId];
+  const q = sala.quinielas && sala.quinielas[miNombre];
+  if (q) {
+    setSelect('pred-campeon', q.campeon);
+    setSelect('pred-subcampeon', q.subcampeon);
+    setSelect('pred-tercero', q.tercero);
+    document.getElementById('pred-goleador').value = q.goleador || '';
+    setSelect('pred-sorpresa', q.sorpresa);
+    document.getElementById('btn-guardar').style.display = 'none';
+    document.getElementById('saved-badge').style.display = 'flex';
+  }
+}
+
+function setSelect(id, val) {
+  const sel = document.getElementById(id);
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === val) { sel.selectedIndex = i; return; }
+  }
+}
+
+function guardarQuiniela() {
+  const campeon = document.getElementById('pred-campeon').value;
+  const subcampeon = document.getElementById('pred-subcampeon').value;
+  const tercero = document.getElementById('pred-tercero').value;
+  const goleador = document.getElementById('pred-goleador').value.trim();
+  const sorpresa = document.getElementById('pred-sorpresa').value;
+
+  if (campeon === '-- Elige --' || subcampeon === '-- Elige --' || tercero === '-- Elige --' || sorpresa === '-- Elige --') {
+    showToast('⚠️ Rellena todos los campos');
+    return;
+  }
+  if (!goleador) { showToast('⚠️ Escribe el nombre del goleador'); return; }
+
+  const salas = getSalas();
+  sala = salas[salaId];
+  if (!sala.quinielas) sala.quinielas = {};
+  sala.quinielas[miNombre] = { campeon, subcampeon, tercero, goleador, sorpresa, ts: Date.now() };
+  salas[salaId] = sala;
+  saveSalas(salas);
+
+  document.getElementById('btn-guardar').style.display = 'none';
+  document.getElementById('saved-badge').style.display = 'flex';
+  showToast('✅ Quiniela guardada');
+  renderRanking();
+}
+
+function renderRanking() {
+  const salas = getSalas();
+  sala = salas[salaId];
+  const aprobados = sala.participantes.filter(p => p.aprobado);
+  document.getElementById('ranking-count').textContent = aprobados.length;
+
+  const list = document.getElementById('ranking-list');
+  if (aprobados.length === 0) { list.innerHTML = '<div class="empty"><div class="empty-icon">📊</div>Sin participantes aún</div>'; return; }
+
+  // Simple ranking: 10pts if submitted quiniela, 0 otherwise (real scoring needs server)
+  const items = aprobados.map(p => ({
+    nombre: p.nombre,
+    esAdmin: p.esAdmin,
+    pts: sala.quinielas && sala.quinielas[p.nombre] ? 10 : 0,
+    hasQuiniela: !!(sala.quinielas && sala.quinielas[p.nombre])
+  })).sort((a,b) => b.pts - a.pts);
+
+  const posClases = ['gold','silver','bronze'];
+  list.innerHTML = items.map((it, i) => `
+    <div class="ranking-item ${it.nombre === miNombre ? 'me' : ''}">
+      <div class="rank-pos ${posClases[i] || ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${esc(it.nombre)} ${it.nombre === miNombre ? '<span style="font-size:0.7rem;color:var(--muted)">(tú)</span>' : ''} ${it.esAdmin ? '<span style="font-size:0.65rem;color:var(--gold);background:rgba(245,158,11,0.1);padding:0.1rem 0.4rem;border-radius:4px">admin</span>' : ''}</div>
+        <div class="rank-sub">${it.hasQuiniela ? '✅ Quiniela enviada' : '⏳ Sin quiniela'}</div>
+      </div>
+      <div class="rank-pts">${it.pts}<span> pts</span></div>
+    </div>
+  `).join('');
+}
+
+function renderParticipants() {
+  const salas = getSalas();
+  sala = salas[salaId];
+  const aprobados = sala.participantes.filter(p => p.aprobado);
+  const list = document.getElementById('participants-list');
+  list.innerHTML = aprobados.map(p => `
+    <div class="participant-item">
+      <div class="avatar">${p.nombre.charAt(0).toUpperCase()}</div>
+      <div class="part-info">
+        <div class="part-name">${esc(p.nombre)} ${p.nombre === miNombre ? '<span style="font-size:0.7rem;color:var(--muted)">(tú)</span>' : ''}</div>
+        <div class="part-role">${p.esAdmin ? '👑 Admin' : 'Participante'}</div>
+      </div>
+      <div class="status-dot"></div>
+    </div>
+  `).join('');
+}
+
+function renderPending() {
+  const salas = getSalas();
+  sala = salas[salaId];
+  const pendientes = sala.participantes.filter(p => !p.aprobado);
+  const section = document.getElementById('pending-section');
+  const plist = document.getElementById('pending-list');
+
+  if (pendientes.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = '';
+  plist.innerHTML = pendientes.map(p => `
+    <div class="pending-item" id="pend-${esc(p.nombre)}">
+      <div class="avatar pending">${p.nombre.charAt(0).toUpperCase()}</div>
+      <span class="pending-name">${esc(p.nombre)}</span>
+      <button class="btn-aprobar" onclick="aprobar('${esc(p.nombre)}')">Aprobar</button>
+      <button class="btn-rechazar" onclick="rechazar('${esc(p.nombre)}')">Rechazar</button>
+    </div>
+  `).join('');
+}
+
+function aprobar(nombre) {
+  const salas = getSalas();
+  sala = salas[salaId];
+  const p = sala.participantes.find(x => x.nombre === nombre);
+  if (p) p.aprobado = true;
+  salas[salaId] = sala;
+  saveSalas(salas);
+  showToast('✅ ' + nombre + ' aprobado');
+  renderPending();
+  renderParticipants();
+  renderRanking();
+}
+
+function rechazar(nombre) {
+  const salas = getSalas();
+  sala = salas[salaId];
+  sala.participantes = sala.participantes.filter(x => x.nombre !== nombre);
+  salas[salaId] = sala;
+  saveSalas(salas);
+  showToast('❌ ' + nombre + ' rechazado');
+  renderPending();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  if (tab === 'sala') {
+    renderParticipants();
+    if (esAdmin) renderPending();
+  }
+  if (tab === 'ranking') renderRanking();
+}
+
+function compartir() {
+  const url = window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showToast('🔗 Link copiado al portapapeles'));
+  } else {
+    showToast('🔗 ' + url);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Enable edit if saved badge is shown
+document.getElementById('saved-badge').addEventListener('click', () => {
+  document.getElementById('saved-badge').style.display = 'none';
+  document.getElementById('btn-guardar').style.display = '';
+});
+
+init();
+</script>
+</body>
+</html>
